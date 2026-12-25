@@ -1,0 +1,75 @@
+name: Build Flutter Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files if missing
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create . --platforms=android --org com.wallpapershop --project-name wallpaper_shop
+          fi
+
+      - name: Ensure AndroidManifest has INTERNET permission and URL queries
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          if 'android.permission.INTERNET' not in text:
+              text = text.replace(
+                  '<application',
+                  '    <uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+                  1,
+              )
+          if 'android.intent.action.VIEW' not in text:
+              queries = (
+                  '    <queries>\n'
+                  '        <intent>\n'
+                  '            <action android:name="android.intent.action.VIEW"/>\n'
+                  '            <data android:scheme="https"/>\n'
+                  '        </intent>\n'
+                  '    </queries>\n'
+              )
+              text = text.replace('</manifest>', queries + '</manifest>', 1)
+          text = text.replace('android:label="wallpaper_shop"', 'android:label="Wallpaper Shop"')
+          manifest.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallpaper-shop-release-apk
+          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

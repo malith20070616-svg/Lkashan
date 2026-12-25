@@ -1,0 +1,6 @@
+{
+  "name": "Remix Wallpaper Shop",
+  "description": "Interactive wallpaper shop demo with category filtering, unlockable premium wallpapers, preview modal, and local purchase persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

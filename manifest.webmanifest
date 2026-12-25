@@ -1,0 +1,19 @@
+{
+  "name": "Wallpaper Shop",
+  "short_name": "Wallpapers",
+  "description": "9:16 HD Mobile Wallpapers — Amoled, Neon, and Nature collections with offline preview.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

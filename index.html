@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Wallpaper Shop</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <meta name="description" content="Interactive Wallpaper Shop demo with Amoled, Neon, and Nature collections, Sinhala demo unlock modal, lock-screen preview, and instant downloads." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./index.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Wallpaper Shop</h1>
+            <p class="brand-sub">9:16 HD Mobile Wallpapers &middot; Demo Store</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="owned-pill" id="ownedPill">Unlocked: 0</span>
+          <button type="button" class="btn btn-buy" id="installBtn" hidden style="padding:7px 12px;border-radius:999px;font-size:12px;">Install App</button>
+          <button type="button" class="reset-btn" id="resetBtn" hidden>Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <nav class="tabs" id="tabs" aria-label="Wallpaper categories"></nav>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search wallpapers..." aria-label="Search wallpapers" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="section-bar">
+      <h2 class="section-title" id="sectionTitle">All Wallpapers</h2>
+      <span class="section-meta" id="sectionMeta"></span>
+    </div>
+    <section class="grid" id="grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Demo Purchase Modal -->
+  <div class="modal-bg" id="buyModalBg" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="mTitle"></h3>
+          <p class="modal-sub" id="mCat"></p>
+        </div>
+        <button type="button" class="icon-btn" id="mClose" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="buy-preview">
+        <img id="mThumb" class="buy-thumb" alt="" />
+        <div>
+          <div class="buy-price-tag" id="mPrice"></div>
+          <div class="buy-meta-line" id="mMeta"></div>
+        </div>
+      </div>
+
+      <p class="modal-desc" id="mDesc"></p>
+      <p class="modal-note">
+        මෙය Demo purchase එකකි. ඔබ unlock කරන wallpapers ඔබගේ browser එකේ local storage තුළ සුරැකේ.
+      </p>
+
+      <div class="modal-row">
+        <button type="button" class="btn btn-secondary" id="mCancel">අවලංගු කරන්න</button>
+        <button type="button" class="btn btn-dl" id="mConfirm">ගෙවා Unlock කරන්න (Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen Preview & Download Modal -->
+  <div class="modal-bg" id="previewModalBg" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="modal preview-dialog">
+      <div class="phone-frame">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <img id="pImg" alt="" />
+        <div class="lockscreen-overlay" id="lockOverlay">
+          <div class="lock-clock-wrap">
+            <div class="lock-date" id="lockDate"></div>
+            <div class="lock-time" id="lockTime"></div>
+          </div>
+          <div class="lock-home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="preview-side">
+        <div class="modal-head" style="margin-bottom:0;">
+          <div>
+            <h3 class="modal-title" id="pTitle"></h3>
+            <p class="modal-sub" id="pSubtitle"></p>
+          </div>
+          <button type="button" class="icon-btn" id="pClose" aria-label="Close preview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="preview-chips" id="pChips"></div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="lockToggle" checked />
+          <span>Phone lock-screen clock preview</span>
+        </label>
+
+        <div class="preview-actions" id="pActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
